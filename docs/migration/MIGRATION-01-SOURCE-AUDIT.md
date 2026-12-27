@@ -140,8 +140,19 @@ The detailed evidence is in [SOURCE-FEATURE-INVENTORY.md](SOURCE-FEATURE-INVENTO
 
 ## 12. Review state and remaining limitations
 
-**Current gate:** `AUDIT → CORRECTIONS REQUIRED → OWNER REVIEW → APPROVAL`.
+**Pre-approval state:** `AUDIT → CORRECTIONS REQUIRED → OWNER REVIEW → APPROVAL`.
 
-The documentation corrections are now prepared for owner review. This does **not** mean MIGRATION-01 is approved. MD-11 is a proposed policy and requires explicit owner acceptance or revision. No implementation, asset import, Supabase provisioning, real-user-data migration, build or release was performed as part of this revision.
+The owner has now explicitly approved MIGRATION-01 and MD-11; see section 13. The audit remains static and pinned to the source commit above. No source tests were executed during the documentation update. Existing test assertions are mapped, not independently rerun. Real-device timer behavior, process-death recovery, iOS/Linux lifecycle, current dependency vulnerabilities, asset rights, translation quality, and installed-user data remain unverified. The source test suite does not establish exactly-once rewards under repeated completion or a complete offline/cloud reconciliation protocol.
 
-The audit remains static and pinned to the source commit above. No source tests were executed during this documentation update. Existing test assertions are mapped, not independently rerun. Real-device timer behavior, process-death recovery, iOS/Linux lifecycle, current dependency vulnerabilities, asset rights, translation quality, and installed-user data remain unverified. The source test suite does not establish exactly-once rewards under repeated completion or a complete offline/cloud reconciliation protocol.
+
+## 13. Owner approval record
+
+**Status:** APPROVED BY PROJECT OWNER  
+**Approval scope:** MIGRATION-01 source audit and MD-11 offline rewards/Supabase reconciliation policy.  
+**Decision:** The owner explicitly approved and authorized proceeding on 2026-12-27.
+
+The owner accepts the audit baseline, its documented limitations, and the MD-11 policy: local-first immediate personal rewards, append-only uniquely identified reward events, transactional local processing, optional outbox-based Supabase sync, server-side idempotency and deterministic ruleset reconciliation, no last-write-wins balance merge, and no claim of offline anti-cheat guarantees.
+
+**Gate transition:** `AUDIT → CORRECTIONS REQUIRED → OWNER REVIEW → APPROVAL` — APPROVAL granted.
+
+**Next phase:** M01 — Toolchain Validation. Application implementation remains gated until the actual development-machine toolchain and the remaining implementation-readiness requirements in `docs/MIGRATION_PLAN.md` are verified. This owner approval does not grant asset rights, authorize user-data import, production Supabase provisioning, merge, or public release.
