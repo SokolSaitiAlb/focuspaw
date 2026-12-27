@@ -1,6 +1,6 @@
 # FocusPaw — React Native / Expo Migration Plan
 
-**Status:** Proposed architecture; implementation not started.  
+**Status:** Architecture and MIGRATION-01 approved by owner on 2026-12-27; implementation not started. Next phase: M01 Toolchain Validation.  
 **Decision baseline:** React Native + Expo + TypeScript for Android/iOS; Tauri + React + TypeScript for Linux; Supabase backend; SQLite local-first persistence.
 
 ## 1. Migration objective
@@ -76,10 +76,10 @@ Timer correctness must not depend on React renders, animation frames or setInter
 ## 5. Migration phases
 
 ### M00 — Decision and source audit
-Confirm repository identity and product scope; inventory existing documents and any later source/assets; confirm ownership/license provenance for reused material; record ADRs and resolve open product rules.
+**Status: OWNER APPROVED (2026-12-27).** Confirm repository identity and product scope; inventory existing documents and any later source/assets; confirm ownership/license provenance for reused material; record ADRs and resolve open product rules. MD-11 offline reward/Supabase reconciliation policy is approved. Asset rights remain independently unverified.
 
 ### M01 — Toolchain validation
-Validate Node.js, pnpm, Expo SDK, React Native, TypeScript, Android toolchain and iOS build requirements. Validate Tauri 2, Rust toolchain and Linux system dependencies on CachyOS. Create no production code until the matrix is reproducible.
+**Status: NEXT — NOT STARTED.** Validate Node.js, pnpm, Expo SDK, React Native, TypeScript, Android toolchain and iOS build requirements. Validate Tauri 2, Rust toolchain and Linux system dependencies on CachyOS. Create no production code until the matrix is reproducible.
 
 ### M02 — Monorepo foundation
 Establish workspace, lint, formatting, typecheck and CI. Add empty app shells only after toolchain validation. Add architecture dependency rules.
