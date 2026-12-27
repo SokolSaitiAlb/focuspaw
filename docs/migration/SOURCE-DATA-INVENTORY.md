@@ -73,3 +73,23 @@ Proposed data classes for later schema design:
 
 Exact columns, constraints, indexes and retention rules belong in reviewed schema ADRs and versioned SQL migrations, not in this source inventory.
 
+
+
+## 10. Offline reward event and sync policy proposal
+
+The source application does **not** contain a Supabase backend, SQLite event ledger, sync outbox or server reconciliation implementation. The following is a FocusPaw target policy proposal, not a description of existing FocusBuddy behavior.
+
+- SQLite remains the local operational source of truth. Offline session completion and personal progression must work without authentication or network access.
+- Store each reward-affecting domain event append-only with a unique event ID, session linkage, device/owner scope, UTC instant plus local date/timezone facts where relevant, and ruleset version.
+- Commit the completion event and local ledger/progression changes atomically. A single work session must not grant twice if completion, app recovery or sync retries occur repeatedly.
+- Supabase sync is opt-in and uses a durable outbox. Server uniqueness on event ID prevents duplicate upload from duplicating rewards.
+- Server recomputes expected reward deltas from validated event facts and the historical ruleset version. Client-provided balances are never authoritative.
+- Offline awards are locally attested, not proof of real-world focus. The product must not promise offline anti-cheat or treat such events as competitive/monetary proof.
+- Merge by immutable event ID and deterministic replay, never last-write-wins on XP/coin balances. Preserve rejected/conflicting events and reasons; no silent deletion or automatic destructive rollback.
+- A future anti-cheat/leaderboard mode requires a separate explicit product/security decision and must not silently override the local-first model.
+
+See MD-11 in [MIGRATION-DECISIONS.md](MIGRATION-DECISIONS.md) for the proposed event envelope, trust boundary, reconciliation behavior and owner acceptance checklist.
+
+## 11. Source evidence and target-policy separation
+
+The four observed AsyncStorage namespaces and the user-store persistence version 15 describe the pinned FocusBuddy source only. The append-only reward ledger, SQLite schema, outbox, Supabase validation and event envelope above are proposed FocusPaw architecture. None currently exists in the source baseline or has been implemented in the target repository.
