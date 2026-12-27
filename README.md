@@ -2,64 +2,73 @@
 
 **Focus with your little companion.**
 
-FocusPaw is a planned, free and open-source Pomodoro application built around calm focus sessions, small animal companions, and lightweight gamification.
+FocusPaw is a planned, free and open-source Pomodoro application built around calm focus sessions, original animal companions and lightweight gamification.
 
-> **Project status: Planning / pre-alpha.** This repository currently contains project documentation. The application implementation has not started, and roadmap items are not claims of existing functionality.
+> **Project status: Planning / pre-alpha.** This repository currently contains project documentation only. Application implementation, builds and releases have not started. Roadmap items are plans, not claims of existing functionality.
 
 ## Vision
 
-Make focused work feel approachable and rewarding without ads, tracking, accounts, or a required internet connection.
+Make focused work approachable and rewarding while protecting user privacy and keeping core focus workflows available offline.
 
 ## Planned platforms
 
-- **Android** — initial platform.
-- **Linux desktop** — initial platform.
-- **iOS** — deferred; architecture should remain compatible with a future target.
+- **Android:** React Native + Expo.
+- **iOS:** React Native + Expo.
+- **Linux desktop:** Tauri 2 + React + TypeScript.
+
+Expo is the mobile runtime for Android and iOS. Linux desktop is a separate Tauri application sharing TypeScript domain and application packages; Linux is not an Expo target.
 
 ## Product principles
 
-- Offline-first: core functionality must work without a network connection.
-- Privacy by design: no advertising SDKs, trackers, analytics, or mandatory accounts.
-- Free and open source: no subscriptions, paywalls, or paid feature tiers are planned.
-- Reliable timing: session state must survive process death and device restarts without granting duplicate rewards.
-- Accessible focus: configurable durations, reduced-motion support, and readable themes.
-- Original creative assets: companion artwork, animations, sounds, and fonts must have documented provenance and compatible licenses.
+- Offline-first: timer, session history and local progression work without network access.
+- Privacy by design: no advertising SDKs, trackers or behavioral analytics.
+- Optional account: Supabase authentication is for cloud backup and cross-device sync; local use does not require sign-in.
+- Free and open source: no subscriptions, paywalls, paid tiers or real-money purchases.
+- Reliable timing: recover after process termination and restart without duplicate rewards.
+- Accessible focus: configurable durations, reduced motion, readable themes and keyboard support on desktop.
+- Original creative assets: artwork, animations, sounds and fonts require documented provenance and compatible licenses.
 
 ## Planned features
 
-- Focus sessions with 25, 45, 60-minute presets and custom durations.
-- Short and long breaks, with pause, resume, and cancel controls.
-- Animal companions, progression, XP, coins, and unlockable companions.
-- Daily rewards, streaks, and a configurable streak-shield mechanic.
-- Session history and a focus heatmap.
-- Warm Pastel, Dark, and Paper themes.
-- Keep-screen-awake support and platform-appropriate notifications.
+- Focus sessions: 25, 45 and 60-minute presets, custom durations, short/long breaks.
+- Start, pause, resume, skip, cancel and automatic transition options.
+- 11 planned animal companions with selection and unlock progression.
+- XP, levels, earned coins, daily rewards, streaks and streak shields.
+- Earned-coin companion unlock shop; no real-money purchases.
+- Session history, daily/weekly/monthly summaries and focus heatmap.
+- Warm Pastel, Dark and Paper themes.
+- Platform-appropriate notifications, sound/haptics preferences and keep-awake support.
 - Localization target: 20 languages.
+- Accessibility, reduced-motion and data export/delete workflows.
+- Optional Supabase account, backup and cross-device synchronization.
 
-See [ROADMAP.md](ROADMAP.md) for milestones and [docs/](docs/) for the technical direction as it is documented.
+See [ROADMAP.md](ROADMAP.md) and the technical specifications under [docs/](docs/).
 
 ## Planned technology
 
-- Kotlin Multiplatform (KMP)
-- Compose Multiplatform shared UI
-- Android and JVM desktop targets
-- SQLDelight / SQLite is the current database proposal, subject to implementation-time validation
-- Kotlin Coroutines and Flow
+- TypeScript strict and pnpm workspaces.
+- React Native + Expo + Expo Router for Android and iOS.
+- Tauri 2 + React for Linux desktop.
+- Shared TypeScript domain, timer, gamification, statistics and sync packages.
+- SQLite local persistence: expo-sqlite on mobile and a Tauri SQLite adapter on desktop.
+- Supabase Auth and PostgreSQL for optional cloud sync.
+- Zustand for application/UI state, Zod for validation, i18next for localization.
+- React Native Reanimated for mobile animation.
 
-Technology versions and final dependency choices will be validated before implementation; no unverified version pins are promised here.
+Technology versions and exact dependencies will be validated together before implementation. No unverified version pins are promised.
+
+## Offline and cloud behavior
+
+SQLite is the local operational store. Supabase is not required to start or complete a focus session. Cloud sync is opt-in and uses an outbox, idempotent operations, entity-specific conflict handling and Row Level Security. Client apps must never contain a Supabase service-role key.
 
 ## Repository status
 
-This is an early project repository. There is no production build, release, or downloadable application yet. The roadmap is a plan, not a delivery guarantee.
+This is an early project repository. There is no production build, downloadable application, provisioned Supabase backend or release yet.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please do not submit copied Focusbuddy code, artwork, or other assets unless their licenses and provenance explicitly permit reuse.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Do not submit copied Focusbuddy code or assets unless their licenses and provenance explicitly permit reuse.
 
 ## License
 
-The project is intended to be distributed under **GNU GPL v3.0 only**. See [LICENSE](LICENSE). Third-party dependencies and assets may have their own licenses; those notices must be preserved.
-
-## Roadmap
-
-See [ROADMAP.md](ROADMAP.md).
+The project is intended to be distributed under **GNU GPL v3.0 only**. See [LICENSE](LICENSE). Third-party dependencies and assets may have separate licenses; preserve all notices and compatibility requirements.
