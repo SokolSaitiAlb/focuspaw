@@ -79,9 +79,9 @@ Run current lockfile-based dependency vulnerability scans, license checks and se
 
 ## MD-10 — Implementation authorization
 
-**Status:** BLOCKED
+**Status:** OWNER APPROVED — TOOLCHAIN / READINESS GATES PENDING
 
-Do not begin application implementation until the owner explicitly approves MIGRATION-01 and the relevant toolchain/requirements gates are satisfied. This documentation branch and PR do not constitute implementation approval.
+The owner explicitly approved MIGRATION-01 on 2026-12-27 and authorized proceeding. This satisfies the owner-approval prerequisite. Application implementation remains blocked until M01 validates the actual development-machine toolchain and the remaining implementation-readiness requirements in `docs/MIGRATION_PLAN.md` are evidenced. Approval does not authorize asset import, real-user-data import, production Supabase provisioning, merge or public release.
 
 ## Follow-up ADRs
 
@@ -99,7 +99,7 @@ After MIGRATION-01 approval, create separate ADRs for:
 
 ## MD-11 — Offline rewards and Supabase reconciliation
 
-**Status:** PROPOSED — OWNER DECISION REQUIRED  
+**Status:** APPROVED BY PROJECT OWNER — 2026-12-27  
 **Scope:** Domain policy for a future implementation; no backend or client code is authorized by this decision.
 
 ### Policy
@@ -140,11 +140,13 @@ This is a conceptual contract, not a finalized SQL schema:
 
 ### Acceptance criteria for owner review
 
-- [ ] Owner accepts local immediate awards with offline attestation limits, or requests a different trust model.
-- [ ] Owner accepts append-only events and no last-write-wins balance merge.
-- [ ] Owner accepts server-side idempotency and deterministic replay for synced events.
-- [ ] Owner accepts that no offline anti-cheat guarantee is claimed.
-- [ ] Owner accepts that Supabase remains optional and cannot block core timer/progression.
+- [x] Owner accepts local immediate awards with offline attestation limits.
+- [x] Owner accepts append-only events and no last-write-wins balance merge.
+- [x] Owner accepts server-side idempotency and deterministic replay for synced events.
+- [x] Owner accepts that no offline anti-cheat guarantee is claimed.
+- [x] Owner accepts that Supabase remains optional and cannot block core timer/progression.
+
+**Owner decision record:** The project owner explicitly approved MD-11 and authorized proceeding on 2026-12-27. This approves the domain policy only; it does not approve a final SQL schema, RLS implementation, production deployment, or user-data migration.
 
 ## MD-12 — Evidence-first owner review gate
 
