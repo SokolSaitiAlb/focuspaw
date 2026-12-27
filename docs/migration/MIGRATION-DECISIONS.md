@@ -95,3 +95,59 @@ After MIGRATION-01 approval, create separate ADRs for:
 - Linux desktop packaging and native adapters.
 - CI/CD, security scanning and release permissions.
 
+
+
+## MD-11 — Offline rewards and Supabase reconciliation
+
+**Status:** PROPOSED — OWNER DECISION REQUIRED  
+**Scope:** Domain policy for a future implementation; no backend or client code is authorized by this decision.
+
+### Policy
+
+1. **Local-first award:** A valid focus completion awards progression immediately on the device. A network request, Supabase account or remote acknowledgement must never be required to complete a focus session or use locally earned progression.
+2. **Append-only reward events:** The client records each award as a durable local event with a globally unique `event_id`, stable `user_id` or installation-scoped owner identifier, `device_id`, event type, source session ID, occurred-at timestamp, ruleset version, input facts and calculated deltas. Events are immutable; corrections are compensating events, not edits to old rows.
+3. **Deterministic local processing:** The event and resulting local balance/progression update are committed in one SQLite transaction. A source session can produce at most one completion reward event. The timer's completion event must itself be idempotent.
+4. **Outbox synchronization:** When the user opts into Supabase sync, pending events are uploaded through a durable outbox with retry/backoff. Each upload uses `event_id` as an idempotency key protected by a server-side unique constraint. Repeated upload must not create a second reward.
+5. **Server reconciliation:** Supabase stores the event and reconciliation result; server-side code validates schema, owner authorization, allowed event type, source-session linkage, ruleset version and deterministic arithmetic. It recomputes the expected reward from the submitted facts rather than trusting client-supplied balances or deltas. It must reject or quarantine malformed, duplicate-conflicting, unsupported-ruleset or impossible transition sequences.
+6. **Trust boundary:** Offline focus completion is locally attested, not cryptographic proof that a person actually focused. The app must not claim anti-cheat certainty. Until stronger verification exists, offline-earned progression is suitable for personal/local use; it must not be used as proof for public leaderboards, cash-equivalent value, trading or competitive rewards.
+7. **Conflict handling:** Never resolve conflicts by last-write-wins on XP/coin balances. Merge immutable events by ID, replay valid events in deterministic order under the applicable ruleset, and expose reconciliation conflicts for review. A server rejection must not silently erase the user's local history or trigger an automatic destructive balance rollback. Preserve the rejected event and reason; define any user-facing remediation in a separate ADR.
+8. **Ruleset evolution:** Every reward event records a ruleset version. Server validation must retain the applicable historical ruleset or an explicit migration/replay adapter. Do not retroactively apply new reward values to old events without a versioned migration decision.
+9. **Optional cloud:** Supabase is a backup/sync service, not the operational source of truth for the local timer. Sync opt-in and account deletion/export semantics must be defined before enabling production sync. Service-role credentials remain server-side only.
+
+### Proposed event envelope
+
+This is a conceptual contract, not a finalized SQL schema:
+
+| Field | Purpose |
+|---|---|
+| `event_id` | UUID/ULID idempotency key |
+| `session_id` | Unique completed work-session identity |
+| `user_id` / owner scope | Authenticated account or explicit local-only owner scope |
+| `device_id` | Origin device identifier |
+| `event_type` | For example `focus_session_completed`, `achievement_unlocked`, `shop_purchase`, `opening_balance_import` |
+| `occurred_at` | UTC instant; local date/timezone facts separately retained where a daily rule depends on them |
+| `ruleset_version` | Exact deterministic rules version |
+| `facts` | Duration, streak snapshot/rule inputs, boost state and other inputs needed for replay |
+| `calculated_delta` | Client preview only; server recomputes and compares |
+| `sync_state` | Pending, accepted, rejected or needs-review; transport metadata is not a reward fact |
+
+### Consequences and explicit limits
+
+- This model prevents duplicate processing and balance overwrites; it does not prove the integrity of an offline timer or prevent a modified client from fabricating plausible events.
+- Server validation and idempotency are mandatory for cross-device sync, but a server cannot independently verify the physical act of focusing.
+- A future anti-cheat/competitive mode would require a different online-authoritative product policy and must not silently change the local-first contract.
+- Rules for account linking, multi-device event ordering, timezone changes, conflict UX, deletion and retention require separate ADRs before implementation.
+
+### Acceptance criteria for owner review
+
+- [ ] Owner accepts local immediate awards with offline attestation limits, or requests a different trust model.
+- [ ] Owner accepts append-only events and no last-write-wins balance merge.
+- [ ] Owner accepts server-side idempotency and deterministic replay for synced events.
+- [ ] Owner accepts that no offline anti-cheat guarantee is claimed.
+- [ ] Owner accepts that Supabase remains optional and cannot block core timer/progression.
+
+## MD-12 — Evidence-first owner review gate
+
+**Status:** REQUIRED PROCESS
+
+MIGRATION-01 follows `AUDIT → CORRECTIONS REQUIRED → OWNER REVIEW → APPROVAL`. Documentation evidence may be corrected on the migration branch, but only the owner may move the audit to APPROVAL. A clean PR diff, passing future CI, or completion of documentation corrections is not implicit approval. Implementation remains blocked until explicit owner approval.
