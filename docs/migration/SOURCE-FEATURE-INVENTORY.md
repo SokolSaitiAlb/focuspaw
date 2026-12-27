@@ -265,3 +265,19 @@ The UI shows onboarding progress dots labelled as six steps, but the inspected r
 ### Navigation test coverage
 
 The onboarding integration test exercises store operations and a first session, not the full screen navigation path. The headless E2E-labelled tests exercise store journeys, not taps, accessibility traversal, deep links, process recreation or platform navigation. Those remain explicit future acceptance tests.
+
+
+### 10.1 Remaining unit-test files in the 15-file inventory
+
+The following six files complete the 9-unit-test portion of the repository inventory (the other three unit files are the user-store, timer and theme tests mapped above):
+
+| Test file | Actual coverage represented by assertions | Reward relevance / limitation |
+|---|---|---|
+| `src/constants/__tests__/companions.test.ts` | Initial Cat/Dog, level unlock order, increasing coin prices, Quokka GitHub gate, priced catalogue membership, unique IDs | Confirms catalogue invariants; does not test purchase transaction behavior (covered in user-store tests) |
+| `src/services/__tests__/githubStar.test.ts` | Username validation, case-insensitive star lookup, pagination, invalid username, rate-limit handling, API/network errors | Confirms network dependency and error classification; does not prove offline unlock |
+| `src/stores/__tests__/settings.test.ts` | Supported locale, completion-message normalization, built-in/custom sound validation, custom-duration bounds/sorting/cap/removal, keep-awake and haptics toggles | Not a reward test; custom durations affect the timer duration multiplier input |
+| `src/utils/__tests__/characterMood.test.ts` | Abandoned/completed/idle/sleepy mood mapping; sleepy threshold at 8 sessions | Presentation logic only; does not award progression |
+| `src/utils/__tests__/errorReport.test.ts` | Error normalization, stack/component-stack formatting and length caps | Error reporting only |
+| `src/utils/__tests__/formatters.test.ts` | Time/duration formatting and XP threshold/progress helpers | Formatting and derived progress only; store remains the progression authority |
+
+This completes the named 15-file inventory: 9 unit files, 4 integration files and 2 headless journey files. The tests are mapped from source; they were not executed during this audit revision.
