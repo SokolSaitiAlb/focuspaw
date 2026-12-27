@@ -1,115 +1,116 @@
-# FocusPaw — Initial Architecture Notes
+# FocusPaw — Architecture
 
-**Status:** Proposal only. Validate every technology choice and platform capability before implementation.
+**Status:** Proposed target architecture; implementation has not started.
 
-## Product boundaries
+## 1. Product and platform boundaries
 
-- Initial targets: Android and Linux desktop.
-- Future target: iOS, deferred.
-- Offline-first; no required backend, account, analytics, advertising, or tracking.
-- Shared business logic and shared Compose UI are the intended architecture.
+- Android and iOS: React Native + Expo + TypeScript.
+- Linux desktop: Tauri 2 + React + TypeScript.
+- Shared business logic: framework-independent TypeScript packages.
+- Backend: Supabase for optional account, backup and synchronization.
+- Local persistence: SQLite on every platform.
+- Core timer, session history and local progression must work offline and without an account.
 
-## Proposed stack
+Expo is not a Linux desktop runtime. Linux is a separate Tauri application that reuses shared TypeScript domain/application packages.
 
-| Concern | Current proposal | Validation required |
+See:
+- [PRODUCT_FEATURES.md](PRODUCT_FEATURES.md)
+- [PLATFORM_ARCHITECTURE.md](PLATFORM_ARCHITECTURE.md)
+- [SUPABASE_ARCHITECTURE.md](SUPABASE_ARCHITECTURE.md)
+- [MIGRATION_PLAN.md](MIGRATION_PLAN.md)
+
+## 2. Proposed technology stack
+
+| Concern | Target | Notes |
 |---|---|---|
-| Language | Kotlin | Confirm supported toolchain |
-| Multiplatform | Kotlin Multiplatform | Confirm Gradle/plugin compatibility |
-| UI | Compose Multiplatform | Verify Android and Linux/JVM targets |
-| Persistence | SQLDelight + SQLite | Verify driver support and migration workflow on both targets |
-| Async/state | Coroutines, Flow, StateFlow | Define lifecycle ownership per platform |
-| Serialization | kotlinx.serialization | Confirm schema/versioning policy |
-| Tests | Kotlin test + platform test runners | Define deterministic clock and database test strategy |
+| Language | TypeScript strict | Shared contracts and domain |
+| Workspace | pnpm workspaces | Monorepo |
+| Mobile | React Native + Expo | Android and iOS |
+| Mobile routing | Expo Router | Route-based navigation |
+| Mobile animation | Reanimated | UI animation only |
+| Linux desktop | Tauri 2 + React | Separate desktop shell |
+| State | Zustand | UI/application state, not timer source of truth |
+| Validation | Zod | Runtime boundary validation |
+| Mobile persistence | expo-sqlite | Local operational database |
+| Desktop persistence | SQLite via Tauri adapter | Isolated behind repository ports |
+| Backend | Supabase | Optional cloud sync |
+| Localization | i18next | Target 20 languages |
+| Testing | Vitest, Jest/RNTL, Maestro, Playwright | Per-package/platform coverage |
 
-Do not pin dependency versions in this document. Record tested versions in the version catalog and build documentation once the toolchain is validated.
+Do not pin dependency versions until official compatibility and toolchains are validated.
 
-## Suggested source-set boundaries
+## 3. Dependency boundaries
 
-- `commonMain`: domain models, timer state machine, reward rules, repositories/interfaces, shared UI, localization, shared navigation.
-- `commonTest`: timer transition tests, reward idempotency tests, domain and use-case tests.
-- `androidMain`: Android lifecycle, notifications, keep-screen-awake integration, platform storage/permissions.
-- `jvmMain`: Linux desktop entry point, desktop lifecycle, notifications, keep-awake integration, packaging hooks.
-- Future `iosMain`: only after a separately approved iOS milestone.
+- Domain packages contain pure TypeScript rules and must not import UI frameworks or infrastructure SDKs.
+- Application packages define use cases and ports/interfaces.
+- Platform applications provide native, storage and lifecycle adapters.
+- Supabase SDK belongs in infrastructure adapters, not the domain.
+- React Native components and Tauri UI remain platform-specific where required.
+- Shared code is not a requirement to force identical platform UI.
 
-Use the official KMP/Compose project template as the source of truth for module and source-set naming. Avoid creating overlapping Android and shared modules without a clear reason.
+## 4. Timer correctness
 
-## Timer correctness
-
-The timer must be a domain state machine, not merely a UI counter that decrements once per second.
+The timer is a domain state machine, not a UI counter.
 
 Required states:
-- `IDLE`
-- `RUNNING`
-- `PAUSED`
-- `COMPLETED`
-- `CANCELLED`
+- IDLE
+- RUNNING
+- PAUSED
+- COMPLETED
+- CANCELLED
 
 Requirements:
-1. Persist enough session state to recover after process death.
-2. Use a monotonic time source while the process is alive.
-3. Define explicit recovery behavior for reboot, sleep/suspend, wall-clock changes, and timezone changes.
-4. Never infer completion solely from a UI animation.
-5. Grant completion rewards transactionally and idempotently; repeated completion events must not grant duplicate XP or coins.
-6. Test pause/resume, cancellation, zero/negative durations, app termination, and clock discontinuities.
+1. Use an injectable clock abstraction.
+2. Use monotonic time for elapsed calculations while a process is alive.
+3. Persist UTC timestamps and recovery metadata for process death/reboot.
+4. Define explicit policy for sleep/suspend, wall-clock changes and timezone changes.
+5. Never infer completion solely from UI animation or interval tick count.
+6. Commit completion and local reward events transactionally and idempotently.
+7. Test pause/resume, cancellation, invalid durations, app termination and clock discontinuities.
+8. Treat notifications and background execution as platform capabilities; do not promise continuous JavaScript execution in the background.
 
-A candidate session model:
+## 5. Local-first data flow
 
-```kotlin
-data class FocusSession(
-    val id: String,
-    val type: SessionType,
-    val startedAtEpochMillis: Long,
-    val plannedDurationSeconds: Long,
-    val completedAtEpochMillis: Long?,
-    val status: SessionStatus,
-    val earnedXp: Int,
-    val earnedCoins: Int
-)
+1. User action enters a platform presentation layer.
+2. Application use case validates the command.
+3. Domain engine calculates the state transition.
+4. Local SQLite repository commits the state and outbox event atomically.
+5. UI observes local state.
+6. If cloud sync is enabled and network is available, sync worker uploads the operation.
+7. Server validates ownership/idempotency and returns canonical acknowledgement.
+8. Client reconciles the response transactionally.
 
-enum class SessionStatus {
-    RUNNING, PAUSED, COMPLETED, CANCELLED
-}
-```
+## 6. Product domains
 
-This is illustrative, not a finalized API or database schema.
+- Timer and session lifecycle.
+- Companion catalogue and unlock progression (11 planned companions).
+- XP, levels, earned coins and reward ledger.
+- Daily rewards, streaks and shields.
+- Session history, statistics and heatmap.
+- Themes, localization and accessibility.
+- Optional account, cloud backup and synchronization.
 
-## Candidate persistence areas
+Reward formulas, shield policy, day-boundary rules and unlock costs remain product decisions until approved and versioned.
 
-- Focus sessions and session events.
-- User profile and progression.
-- Companion catalogue and unlocked companions.
-- Daily activity and streak state.
-- Daily reward claims.
-- User settings and theme.
-- Achievements.
-- Schema metadata / migrations.
+## 7. Security and privacy
 
-Choose exact tables and constraints during the database design milestone. Store timestamps consistently and document timezone handling for daily streak boundaries.
+- Supabase Auth is optional.
+- RLS is mandatory for user-owned cloud tables.
+- Client apps must never contain service-role keys or database credentials.
+- Reward balances must be derived from server-validated idempotent ledger operations when cloud sync is active.
+- Data export and account/data deletion must be specified.
+- No advertising, tracking or behavioral analytics SDKs are planned.
 
-## Suggested UI areas
+## 8. Open decisions
 
-1. Onboarding and companion selection.
-2. Home / focus timer.
-3. Statistics and heatmap.
-4. Companions and unlock shop.
-5. Profile and settings.
+- Application/package/bundle identifiers.
+- Minimum supported OS versions.
+- Exact notification and keep-awake implementations per platform.
+- Anonymous account versus local guest profile.
+- Cloud sync opt-in and data retention policy.
+- Reward formulas, streak boundary and shield rules.
+- SQLite migration and restore conflict policy.
+- Linux package formats and signing/distribution.
+- Asset provenance and licenses.
 
-## Quality attributes
-
-- Core timer and history remain usable offline.
-- Timer behavior is consistent across Android and Linux.
-- UI supports text scaling, contrast, and reduced motion.
-- Database migrations are tested from previous schema versions.
-- Third-party dependencies and all creative assets have recorded licenses.
-- Platform-specific code is isolated behind narrow interfaces.
-
-## Decisions still open
-
-- Final application/package identifier.
-- Exact SQLDelight driver and module layout.
-- Minimum Android API level.
-- XP and coin formulas, level thresholds, and unlock costs.
-- Streak-day boundary and streak-shield rules.
-- Backup/export/import policy.
-- Asset sources, formats, and licenses.
-- Linux packaging format and notification integration.
+Record approved decisions as ADRs before implementation.

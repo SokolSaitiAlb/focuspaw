@@ -1,40 +1,68 @@
-# Gradle
-.gradle/
-**/build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/**/build/
+# Dependencies
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
 
-# Kotlin / IntelliJ
-*.class
-*.hprof
+# Expo / React Native
+.expo/
+.expo-shared/
+web-build/
+dist/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+android/local.properties
+ios/Pods/
+ios/build/
+*.apk
+*.aab
+*.ipa
+
+# Tauri / Rust
+src-tauri/target/
+target/
+Cargo.lock.tmp
+
+# Build and test output
+build/
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+secrets.*
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Legacy Kotlin / Gradle artifacts (if retained during migration)
+.gradle/
+.kotlin/
+**/build/
 .idea/
 *.iml
-.kotlin/
-
-# Android
+*.class
+*.hprof
 local.properties
 .cxx/
 .externalNativeBuild/
 captures/
-*.apk
-*.aab
-
-# Compose Desktop / packaging
 composeApp/build/
 desktopApp/build/
 out/
-
-# Signing material and secrets
-*.jks
-*.keystore
-*.p12
-*.pfx
-secrets.properties
-.env
-.env.*
 
 # OS / editor
 .DS_Store
 Thumbs.db
 *.swp
 *.swo
+.vscode/
