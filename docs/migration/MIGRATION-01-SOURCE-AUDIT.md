@@ -124,3 +124,24 @@ This audit is a static inspection of the named public source repository at the p
 - [Asset license inventory](ASSET-LICENSE-INVENTORY.md)
 - [Data migration strategy](DATA-MIGRATION-STRATEGY.md)
 - [Migration decisions](MIGRATION-DECISIONS.md)
+
+
+## 11. Corrections completed in this audit revision
+
+The source evidence pass now includes:
+- Exact source paths and line ranges for reward constants/formulas, progression, purchases, streaks, timer lifecycle, theme definitions, onboarding and navigation.
+- A complete source-observed reward-rule inventory, including limits and explicitly unknown behavior.
+- A mapped test inventory linking the 15 source test files to their actual assertions and coverage gaps.
+- A concrete theme-token schema and representative values for all eight source theme IDs, plus shared spacing/radius scales.
+- A step-by-step onboarding and navigation inventory.
+- A proposed offline reward/Supabase reconciliation policy in `MIGRATION-DECISIONS.md`.
+
+The detailed evidence is in [SOURCE-FEATURE-INVENTORY.md](SOURCE-FEATURE-INVENTORY.md), especially sections 8–12. The offline policy is MD-11 in [MIGRATION-DECISIONS.md](MIGRATION-DECISIONS.md).
+
+## 12. Review state and remaining limitations
+
+**Current gate:** `AUDIT → CORRECTIONS REQUIRED → OWNER REVIEW → APPROVAL`.
+
+The documentation corrections are now prepared for owner review. This does **not** mean MIGRATION-01 is approved. MD-11 is a proposed policy and requires explicit owner acceptance or revision. No implementation, asset import, Supabase provisioning, real-user-data migration, build or release was performed as part of this revision.
+
+The audit remains static and pinned to the source commit above. No source tests were executed during this documentation update. Existing test assertions are mapped, not independently rerun. Real-device timer behavior, process-death recovery, iOS/Linux lifecycle, current dependency vulnerabilities, asset rights, translation quality, and installed-user data remain unverified. The source test suite does not establish exactly-once rewards under repeated completion or a complete offline/cloud reconciliation protocol.
